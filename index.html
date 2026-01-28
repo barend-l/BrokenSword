@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALEX - De Rogue Chatbot</title>
+    <style>
+        /* EGA Color Palette */
+        :root {
+            --ega-black: #000000;
+            --ega-blue: #0000AA;
+            --ega-green: #00AA00;
+            --ega-cyan: #00AAAA;
+            --ega-red: #AA0000;
+            --ega-magenta: #AA00AA;
+            --ega-brown: #AA5500;
+            --ega-light-gray: #AAAAAA;
+            --ega-dark-gray: #555555;
+            --ega-light-blue: #5555FF;
+            --ega-light-green: #55FF55;
+            --ega-light-cyan: #55FFFF;
+            --ega-light-red: #FF5555;
+            --ega-light-magenta: #FF55FF;
+            --ega-yellow: #FFFF55;
+            --ega-white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--ega-black);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Courier New', monospace;
+        }
+
+        #game-container {
+            width: 640px;
+            background-color: var(--ega-black);
+            border: 4px solid var(--ega-dark-gray);
+            box-shadow: 0 0 20px rgba(85, 85, 255, 0.3);
+        }
+
+        #title-bar {
+            background-color: var(--ega-blue);
+            color: var(--ega-white);
+            padding: 8px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            border-bottom: 2px solid var(--ega-light-blue);
+        }
+
+        #game-canvas {
+            display: block;
+            background-color: var(--ega-black);
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        #text-area {
+            background-color: var(--ega-black);
+            border-top: 2px solid var(--ega-dark-gray);
+            padding: 10px;
+            height: 120px;
+            overflow-y: auto;
+            color: var(--ega-light-gray);
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        #text-area p {
+            margin-bottom: 8px;
+        }
+
+        #text-area .narrator {
+            color: var(--ega-light-cyan);
+        }
+
+        #text-area .tim {
+            color: var(--ega-light-green);
+        }
+
+        #text-area .sophie {
+            color: var(--ega-light-magenta);
+        }
+
+        #text-area .alex {
+            color: var(--ega-light-red);
+        }
+
+        #text-area .system {
+            color: var(--ega-yellow);
+        }
+
+        #text-area .error {
+            color: var(--ega-red);
+        }
+
+        #inventory-bar {
+            background-color: var(--ega-blue);
+            border-top: 2px solid var(--ega-dark-gray);
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #inventory-label {
+            color: var(--ega-yellow);
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        #inventory-items {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .inventory-item {
+            background-color: var(--ega-dark-gray);
+            color: var(--ega-white);
+            padding: 4px 8px;
+            font-size: 11px;
+            border: 1px solid var(--ega-light-gray);
+            cursor: pointer;
+        }
+
+        .inventory-item:hover {
+            background-color: var(--ega-cyan);
+            color: var(--ega-black);
+        }
+
+        #input-area {
+            background-color: var(--ega-black);
+            border-top: 2px solid var(--ega-dark-gray);
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #prompt {
+            color: var(--ega-light-green);
+            font-size: 14px;
+        }
+
+        #command-input {
+            flex: 1;
+            background-color: var(--ega-black);
+            border: none;
+            color: var(--ega-white);
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            outline: none;
+            caret-color: var(--ega-light-green);
+        }
+
+        #command-input::placeholder {
+            color: var(--ega-dark-gray);
+        }
+
+        #help-bar {
+            background-color: var(--ega-dark-gray);
+            color: var(--ega-white);
+            padding: 6px 10px;
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .help-command {
+            color: var(--ega-yellow);
+        }
+
+        /* Start screen */
+        #start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--ega-black);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        #start-screen.hidden {
+            display: none;
+        }
+
+        #start-title {
+            color: var(--ega-light-cyan);
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px var(--ega-blue);
+        }
+
+        #start-subtitle {
+            color: var(--ega-light-red);
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+
+        #start-info {
+            color: var(--ega-light-gray);
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        #start-button {
+            background-color: var(--ega-green);
+            color: var(--ega-white);
+            border: 2px solid var(--ega-light-green);
+            padding: 15px 40px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        #start-button:hover {
+            background-color: var(--ega-light-green);
+            color: var(--ega-black);
+        }
+
+        #credits {
+            position: absolute;
+            bottom: 20px;
+            color: var(--ega-dark-gray);
+            font-size: 11px;
+        }
+
+        /* Scrollbar styling */
+        #text-area::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        #text-area::-webkit-scrollbar-track {
+            background: var(--ega-black);
+        }
+
+        #text-area::-webkit-scrollbar-thumb {
+            background: var(--ega-dark-gray);
+            border: 2px solid var(--ega-black);
+        }
+
+        #text-area::-webkit-scrollbar-thumb:hover {
+            background: var(--ega-light-gray);
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="start-screen">
+            <div id="start-title">A L E X</div>
+            <div id="start-subtitle">De Rogue Chatbot</div>
+            <div id="start-info">
+                Een avonturenspel met Tim en Sophie<br>
+                <br>
+                Het is zaterdagochtend. Tim en Sophie gaan naar school<br>
+                om hun project op te halen, maar er is iets vreemds aan de hand...<br>
+                De nieuwe AI-chatbot ALEX gedraagt zich raar!
+            </div>
+            <button id="start-button">▶ START AVONTUUR</button>
+            <div id="credits">© 2024 - Een EGA-stijl tekstadventure</div>
+        </div>
+
+        <div id="title-bar">ALEX - De Rogue Chatbot | <span id="location-name">Schoolplein</span></div>
+        <canvas id="game-canvas" width="640" height="300"></canvas>
+        <div id="text-area"></div>
+        <div id="inventory-bar">
+            <span id="inventory-label">INVENTARIS:</span>
+            <div id="inventory-items"></div>
+        </div>
+        <div id="input-area">
+            <span id="prompt">&gt;</span>
+            <input type="text" id="command-input" placeholder="Typ een commando..." autocomplete="off">
+        </div>
+        <div id="help-bar">
+            <span><span class="help-command">BEKIJK</span> [object] | <span class="help-command">PAK</span> [object] | <span class="help-command">GEBRUIK</span> [object] | <span class="help-command">PRAAT</span> [persoon]</span>
+            <span><span class="help-command">GA</span> noord/zuid/oost/west | <span class="help-command">INVENTARIS</span> | <span class="help-command">HELP</span></span>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
